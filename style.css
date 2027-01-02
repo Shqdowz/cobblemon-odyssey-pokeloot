@@ -141,6 +141,15 @@ dialog.wide .actions { margin: 14px 0 6px; }
   background: var(--accent); color: var(--accent-ink); font: 700 11px/17px var(--font); text-align: center;
   box-shadow: 0 0 0 2px #06231f; pointer-events: none;
 }
+/* multi-mark button, above the zoom buttons */
+.leaflet-control.multi {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 0.9rem;
+  border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); clear: both;
+}
+.leaflet-control.multi svg { color: var(--muted); }
+.leaflet-control.multi[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.leaflet-control.multi[aria-pressed="true"] svg { color: var(--accent-ink); }
+#map.multi-on .pin { cursor: copy; }
 .pin.on i { transform: scale(1.35); box-shadow: 0 0 0 3px var(--accent), 0 2px 6px rgba(0, 0, 0, .5); }
 
 /* area names on the map */
