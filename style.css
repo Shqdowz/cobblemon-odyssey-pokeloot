@@ -46,6 +46,8 @@ button, input { font: inherit; color: inherit; }
 .btn:hover { background: var(--panel-2); border-color: #3a5a6e; }
 .btn.small { padding: 3px 10px; font-size: 0.85rem; }
 .btn.ghost { background: transparent; }
+.btn.pri { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn.pri:hover { filter: brightness(1.08); background: var(--accent); }
 .btn.danger { border-color: #7a3a3c; color: #ff9a97; }
 .btn.danger:hover { background: #2a1a1d; }
 .btn.file { position: relative; }
@@ -80,6 +82,18 @@ dialog.wide { width: min(720px, calc(100vw - 24px)); }
 dialog.wide .actions { margin: 14px 0 6px; }
 .dlg-status { min-height: 1.5em; color: var(--accent); font-size: 0.925rem; margin: 0; }
 .dlg-status.bad { color: #ff9a97; }
+
+/* how to use */
+.steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; counter-increment: step; }
+.steps li::before {
+  content: counter(step); grid-row: span 2; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; color: var(--accent-ink); background: var(--accent);
+}
+.steps h3 { font-size: 1rem; font-weight: 600; margin: 5px 0 2px; }
+.steps p { margin: 0; }
+.steps strong { color: var(--text); font-weight: 600; }
+.help-end { justify-content: flex-end; margin-top: 18px !important; }
 
 /* ---------- header ---------- */
 .top { border-bottom: 1px solid var(--line); background: var(--bg); flex: none; }

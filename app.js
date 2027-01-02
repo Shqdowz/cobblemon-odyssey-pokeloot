@@ -661,5 +661,18 @@
   bindBackup();
   bindShare();
 
+  // ---------- how to use ----------
+  // opens from the ? button, and by itself once, on someone's first visit
+  const HELP_KEY = 'odyssey-pokeloot-seen-help';
+  const help = $('#help');
+  $('#open-help').addEventListener('click', () => help.showModal());
+  help.addEventListener('click', ev => { if (ev.target === help) help.close(); });
+  try {
+    if (!localStorage.getItem(HELP_KEY)) {
+      localStorage.setItem(HELP_KEY, '1');
+      help.showModal();
+    }
+  } catch { /* can't remember it: don't open it by itself on every visit */ }
+
   render(false);
 })();
