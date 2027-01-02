@@ -83,6 +83,22 @@
   const KEY = 'odyssey-pokeloot-collected';
   const collected = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } })();
   const isDone = e => collected.has(e.id);
+  // ---------- multi-mark: every pin clicked is marked (or unmarked) straight away ----------
+  let multiMark = false;
+  function markGroup(g) {
+    const list = g.shown.length ? g.shown : g.all;
+    const on = !list.every(isDone);   // all marked already: unmark them; otherwise mark them all
+    for (const e of list) {
+      on ? collected.add(e.id) : collected.delete(e.id);
+      const b = e.secEl?.querySelector('[data-collect]');
+      if (b) setCollectBtn(b, e);
+    }
+    try { localStorage.setItem(KEY, JSON.stringify([...collected])); } catch {}
+    refreshIcon(g);
+    render(false);
+    toast(`${on ? 'Marked' : 'Unmarked'} ${list.length > 1 ? list.length + ' pokéloot' : list[0].loot} · ${list[0].area}`);
+  }
+
   function toggleCollected(e) {
     isDone(e) ? collected.delete(e.id) : collected.add(e.id);
     try { localStorage.setItem(KEY, JSON.stringify([...collected])); } catch {}
@@ -184,6 +200,10 @@
       .bindPopup(() => popupEl(g), { maxWidth: 320, minWidth: 240, maxHeight: 520 })
       .on('popupopen', () => select(g))
       .on('popupclose', () => select(null));
+    // a click (or Enter) on a pin opens its popup, or, with multi-mark on, marks it
+    g.marker.off('click', g.marker._openPopup).off('keypress', g.marker._onKeyPress)
+      .on('click', () => multiMark ? markGroup(g) : g.marker.openPopup())
+      .on('keypress', ev => { if (ev.originalEvent.key === 'Enter') multiMark ? markGroup(g) : g.marker.openPopup(); });
   }
 
   // ---------- area names on the map ----------
@@ -660,6 +680,34 @@
 
   bindBackup();
   bindShare();
+
+  // ---------- multi-mark button (sits above the zoom buttons) ----------
+  const MultiControl = L.Control.extend({
+    options: { position: 'bottomright' },
+    onAdd() {
+      const b = L.DomUtil.create('button', 'btn multi');
+      b.type = 'button';
+      b.id = 'multi';
+      b.setAttribute('aria-pressed', 'false');
+      b.title = 'Click pins to mark them as collected, without opening them';
+      b.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Multi-mark</span>';
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, 'click', () => setMulti(!multiMark));
+      return b;
+    },
+  });
+  new MultiControl().addTo(map);
+  function setMulti(on) {
+    multiMark = on;
+    $('#multi').setAttribute('aria-pressed', on);
+    $('#multi span').textContent = on ? 'Multi-mark: on' : 'Multi-mark';
+    $('#map').classList.toggle('multi-on', on);
+    if (on) { map.closePopup(); toast('Multi-mark on: click pins to mark them'); }
+    else toast('Multi-mark off');
+  }
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && multiMark && !document.querySelector('dialog[open]') && $('#lightbox').hidden) setMulti(false);
+  });
 
   // ---------- how to use ----------
   // opens from the ? button, and by itself once, on someone's first visit
